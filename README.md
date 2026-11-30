@@ -29,8 +29,10 @@ In a `Brewfile`:
 
 ```ruby
 tap "franciscolourenco/tap"
-brew "franciscolourenco/tap/anticlamshell", restart_service: :changed
+brew "franciscolourenco/tap/anticlamshell", trusted: true, restart_service: :changed
 ```
+
+`trusted: true` lets Homebrew load the formula from this tap, which it requires for any tap outside the official ones. Installing with the full name, as above, grants the same trust for this one formula.
 
 ### From source
 
