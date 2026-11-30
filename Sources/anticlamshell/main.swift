@@ -1,4 +1,4 @@
-// anticlamshell — put a MacBook to sleep the moment its lid closes, even when an external
+// anticlamshell — makes your MacBook go to sleep when you close the lid while an external
 // display is attached (macOS would otherwise keep running in clamshell mode).
 //
 // It asks the power-management system to notify it of lid changes, so there is no polling,
@@ -15,7 +15,8 @@ let clamshellStateChange: UInt32 = 0xE003_4100   // kIOPMMessageClamshellStateCh
 let clamshellClosedBit: UInt = 1 << 0            // kClamshellStateBit
 
 let usage = """
-    anticlamshell \(version) — sleep on lid close, even with an external display attached
+    anticlamshell \(version)
+    Makes your MacBook go to sleep when you close the lid while an external display is attached.
 
     usage:
       anticlamshell             watch the lid until killed (normally started at login by launchd)

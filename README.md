@@ -1,6 +1,6 @@
 # anticlamshell
 
-Allows your MacBook to sleep when you close the lid while an external display is attached.
+Makes your MacBook go to sleep when you close the lid while an external display is attached.
 
 By default macOS does the opposite: with a display and power connected, closing the lid keeps the Mac running on the external screen ("clamshell mode"), and there is no setting to turn that off. `anticlamshell` is a tiny background helper that makes a lid close mean sleep again.
 
