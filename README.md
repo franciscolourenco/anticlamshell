@@ -14,7 +14,25 @@ By default macOS does the opposite: with a display and power connected, closing 
 
 ## Install
 
-Requires macOS 12 or later and the Xcode Command Line Tools (`xcode-select --install`).
+Requires macOS 12 or later and the Xcode Command Line Tools (`xcode-select --install`). Use one of the two methods below, not both: each registers its own background service.
+
+### Homebrew
+
+```sh
+brew install franciscolourenco/tap/anticlamshell
+brew services start anticlamshell
+```
+
+The first command builds `anticlamshell` from source. The second starts it now and at every login. `brew upgrade` updates it.
+
+In a `Brewfile`:
+
+```ruby
+tap "franciscolourenco/tap"
+brew "franciscolourenco/tap/anticlamshell", restart_service: :changed
+```
+
+### From source
 
 ```sh
 git clone https://github.com/franciscolourenco/anticlamshell.git
@@ -40,29 +58,47 @@ Check that it can do its job without putting the Mac to sleep:
 anticlamshell --check
 ```
 
-Each lid close and open is logged with a timestamp in `~/Library/Logs/anticlamshell.log`.
+Each lid close and open is logged with a timestamp:
+
+| Installed with | Log file |
+|---|---|
+| Homebrew | `$(brew --prefix)/var/log/anticlamshell.log` |
+| `install.sh` | `~/Library/Logs/anticlamshell.log` |
 
 ### Pause and resume
 
-To use the Mac with the lid closed for a while, stop the helper:
+To use the Mac with the lid closed for a while, stop the helper, and start it again when you are done.
+
+With Homebrew:
+
+```sh
+brew services stop anticlamshell
+brew services start anticlamshell
+```
+
+Installed from source:
 
 ```sh
 launchctl bootout gui/$(id -u)/io.github.franciscolourenco.anticlamshell
-```
-
-Start it again (it also comes back at the next login):
-
-```sh
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.franciscolourenco.anticlamshell.plist
 ```
 
 ## Uninstall
 
+With Homebrew:
+
+```sh
+brew services stop anticlamshell
+brew uninstall anticlamshell
+```
+
+Installed from source:
+
 ```sh
 ./uninstall.sh
 ```
 
-This stops the helper and removes the binary, the LaunchAgent and the log.
+Either way this stops the helper and removes the binary and its LaunchAgent.
 
 ## Keep-awake tools
 
