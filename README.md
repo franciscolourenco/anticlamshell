@@ -64,11 +64,20 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.franciscoloure
 
 This stops the helper and removes the binary, the LaunchAgent and the log.
 
+## Keep-awake tools
+
+`anticlamshell` only acts at the moment the lid closes. It never causes or prevents idle sleep.
+
+| Situation | What happens |
+|---|---|
+| Lid open, Mac idle | Nothing changes. `anticlamshell` does nothing while the lid is open, so a keep-awake tool such as `caffeinate` keeps the Mac awake exactly as before. |
+| Lid closes while a tool is preventing idle sleep | The Mac sleeps. `anticlamshell` asks for sleep the same way choosing Sleep from the Apple menu does, and preventing idle sleep does not block that request. |
+| Lid closes while sleep is disabled outright (`sudo pmset disablesleep 1`, or an app's "stay awake with the lid closed" mode) | Not tested. These use a stronger mechanism and may keep the Mac running. |
+
 ## Good to know
 
 - **Sleep is not instant, but the display is.** The display goes dark as soon as the lid closes. macOS then takes a few seconds to finish going to sleep; that part is the system's own sleep sequence.
 - **It sleeps on every lid close.** It does not check whether an external display is attached. Without one, macOS sleeps on lid close anyway, so the request is redundant but harmless.
-- **It overrides keep-awake tools.** It asks for sleep the same way choosing Sleep from the Apple menu does, so apps that only prevent idle sleep will not stop it.
 - **Tested on little hardware so far.** It has been used on one Apple silicon MacBook Pro running macOS 27 with a Studio Display. Reports from other Macs and macOS versions are welcome.
 
 ## Alternatives
