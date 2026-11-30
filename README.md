@@ -1,0 +1,81 @@
+# anticlamshell
+
+Put your MacBook to sleep the moment you close the lid, even when an external display is attached.
+
+By default macOS does the opposite: with a display and power connected, closing the lid keeps the Mac running on the external screen ("clamshell mode"), and there is no setting to turn that off. `anticlamshell` is a tiny background helper that makes a lid close mean sleep again.
+
+## How it works
+
+`anticlamshell` asks the macOS power-management system to notify it whenever the lid state changes. When the lid goes from open to closed, it requests sleep straight away.
+
+- **No polling.** It reacts to the lid event itself, so there is no timer and no delay waiting for the next check. It uses no CPU while idle.
+- **Only the moment of closing counts.** If you wake the Mac with the lid still shut (external keyboard or mouse), it stays awake. It will not sleep again until you open and close the lid.
+- **No special permissions.** It runs as your user, with no sudo, no Accessibility access and no kernel extension.
+
+## Install
+
+Requires macOS 12 or later and the Xcode Command Line Tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/franciscolourenco/anticlamshell.git
+cd anticlamshell
+./install.sh
+```
+
+This builds the binary, copies it to `~/.local/bin/anticlamshell`, and registers a LaunchAgent so it starts now and at every login. Run `./install.sh` again after pulling to upgrade.
+
+To install the binary somewhere else, set `PREFIX` (the binary goes in `$PREFIX/bin`):
+
+```sh
+PREFIX="$HOME/tools" ./install.sh
+```
+
+## Usage
+
+There is nothing to configure. Close the lid and the Mac sleeps.
+
+Check that it can do its job without putting the Mac to sleep:
+
+```sh
+anticlamshell --check
+```
+
+Each lid close and open is logged with a timestamp in `~/Library/Logs/anticlamshell.log`.
+
+### Pause and resume
+
+To use the Mac with the lid closed for a while, stop the helper:
+
+```sh
+launchctl bootout gui/$(id -u)/io.github.franciscolourenco.anticlamshell
+```
+
+Start it again (it also comes back at the next login):
+
+```sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.franciscolourenco.anticlamshell.plist
+```
+
+## Uninstall
+
+```sh
+./uninstall.sh
+```
+
+This stops the helper and removes the binary, the LaunchAgent and the log.
+
+## Good to know
+
+- **Sleep is not instant, but the display is.** The display goes dark as soon as the lid closes. macOS then takes a few seconds to finish going to sleep; that part is the system's own sleep sequence.
+- **It sleeps on every lid close.** It does not check whether an external display is attached. Without one, macOS sleeps on lid close anyway, so the request is redundant but harmless.
+- **It overrides keep-awake tools.** It asks for sleep the same way choosing Sleep from the Apple menu does, so apps that only prevent idle sleep will not stop it.
+- **Tested on little hardware so far.** It has been used on one Apple silicon MacBook Pro running macOS 27 with a Studio Display. Reports from other Macs and macOS versions are welcome.
+
+## Alternatives
+
+- [noclamshell](https://github.com/pirj/noclamshell) is the long-standing tool for this. It is a shell script that checks the lid state on a timer, so there is a delay of up to a few seconds, and a Mac woken with the lid closed is put back to sleep on the next check.
+- [lumac](https://github.com/eliorpom-cmd/lumac) is a menu bar app for external-display brightness that also offers event-driven sleep on lid close.
+
+## License
+
+[MIT](LICENSE)
